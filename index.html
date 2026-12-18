@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Construction Group</title>
+<meta name="description" content="A vertically integrated developer and contractor. Structure, envelope, interiors." />
+<meta name="theme-color" content="#0b0b0c" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b0b0c'/%3E%3Cpath d='M7 5h6l3 6 3-6h6l-6 11 6 11h-6l-3-6-3 6H7l6-11z' fill='%23f1efea'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="grain" aria-hidden="true"></div>
+<div class="scrollbar" aria-hidden="true"><i id="scrollbar"></i></div>
+<div class="cursor" id="cursor" aria-hidden="true"><span>VIEW</span></div>
+
+<header class="nav" id="nav">
+  <a class="nav__brand" href="#top">
+    <span class="nav__mark" data-brand></span>
+    <span class="nav__sub">CONSTRUCTION GROUP</span>
+  </a>
+  <nav class="nav__links">
+    <a href="#work">Work</a>
+    <a href="#tower">Tower</a>
+    <a href="#practice">Practice</a>
+  </nav>
+  <div class="nav__cta">
+    <a class="pill" href="#contact">Contact</a>
+    <span class="nav__dot" aria-hidden="true"></span>
+  </div>
+</header>
+
+<main>
+
+  <!-- ============================ HERO ============================ -->
+  <section class="hero" id="top">
+    <div class="hero__grid" aria-hidden="true"></div>
+
+    <div class="crane" aria-hidden="true">
+      <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <pattern id="lattice" width="26" height="26" patternUnits="userSpaceOnUse">
+            <path d="M0 26 L26 0 M0 0 L26 26" stroke="currentColor" stroke-width="1" opacity=".45" />
+          </pattern>
+        </defs>
+        <g class="crane__steel">
+          <rect x="34" y="70" width="44" height="840" fill="url(#lattice)" />
+          <rect x="34" y="70" width="44" height="840" fill="none" stroke="currentColor" stroke-width="2" />
+          <rect x="34" y="70" width="880" height="30" fill="url(#lattice)" />
+          <rect x="34" y="70" width="880" height="30" fill="none" stroke="currentColor" stroke-width="2" />
+          <rect x="-30" y="64" width="66" height="120" fill="currentColor" opacity=".85" />
+          <path d="M56 70 L56 0 M56 0 L700 100" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".5" />
+        </g>
+        <g class="crane__trolley">
+          <rect x="676" y="100" width="30" height="12" fill="currentColor" />
+          <line class="crane__hook" x1="691" y1="112" x2="691" y2="470" stroke="currentColor" stroke-width="2" />
+          <path class="crane__claw" d="M676 468 h30 l-6 14 h-18 z" fill="currentColor" />
+        </g>
+      </svg>
+    </div>
+
+    <div class="rig" id="rig" aria-hidden="true">
+      <span class="rig__line"></span>
+      <div class="rig__box" id="rigBox">
+        <span class="rig__box-mark" data-brand></span>
+        <span class="rig__box-ridge"></span>
+        <span class="rig__box-ridge"></span>
+        <span class="rig__box-ridge"></span>
+      </div>
+    </div>
+
+    <div class="hero__center">
+      <h1 class="hero__mark" id="heroMark"><span data-brand></span><i class="hero__knot" aria-hidden="true"></i></h1>
+      <p class="hero__sub">CONSTRUCTION GROUP</p>
+    </div>
+
+    <div class="hero__meta">
+      <div class="hero__meta-row">
+        <span class="label">EST. 2009</span>
+        <span class="label">47 STRUCTURES DELIVERED</span>
+        <span class="label">1.2M SQ FT BUILT</span>
+      </div>
+      <div class="hero__scroll"><span class="label">SCROLL TO BUILD</span><i aria-hidden="true"></i></div>
+    </div>
+  </section>
+
+  <!-- ========================== STATEMENT ========================= -->
+  <section class="practice" id="practice">
+    <div class="wrap">
+      <div class="practice__head">
+        <span class="eyebrow">01 / PRACTICE</span>
+        <span class="label label--dim">DEVELOPER &amp; CONTRACTOR OF RECORD</span>
+      </div>
+
+      <h2 class="display practice__line" data-reveal>WE ENGINEER, LIFT</h2>
+      <h2 class="display practice__line practice__line--indent" data-reveal>AND BUILD THE</h2>
+      <h2 class="display practice__line" data-reveal>STRUCTURES THAT</h2>
+      <h2 class="display practice__line practice__line--accent" data-reveal>HOLD CITIES UP.</h2>
+
+      <div class="practice__body">
+        <p class="body" data-reveal>One contract from survey to handover. We hold the structure, the envelope, the interiors and the logistics that move a tower into place, so a project has one line of accountability instead of six.</p>
+        <div class="beam" data-reveal>
+          <svg viewBox="0 0 420 180" aria-hidden="true">
+            <g fill="none" stroke="currentColor" stroke-width="1.1">
+              <path d="M40 60 h340 M40 120 h340 M40 60 v60 M380 60 v60" />
+              <path d="M100 60 v60 M160 60 v60 M220 60 v60 M280 60 v60 M340 60 v60" opacity=".55" />
+              <path d="M40 20 h340 M40 20 v10 M380 20 v10" stroke-dasharray="4 4" opacity=".5" />
+              <path d="M420 40 v100 M410 40 h10 M410 140 h10" stroke-dasharray="4 4" opacity=".5" />
+            </g>
+          </svg>
+          <div class="beam__cap">
+            <span class="label">XB 300 / BUILT-UP BEAM</span>
+            <span class="label label--dim">300 × 1 200 MM · S355</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================== MARQUEE ========================== -->
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee__track" id="marqueeTrack">
+      <span>STEEL STRUCTURES <i>✚</i> CONCRETE <i>✚</i> CIVIL WORKS <i>✚</i> FACADES <i>✚</i> INTERIORS <i>✚</i></span>
+      <span>STEEL STRUCTURES <i>✚</i> CONCRETE <i>✚</i> CIVIL WORKS <i>✚</i> FACADES <i>✚</i> INTERIORS <i>✚</i></span>
+    </div>
+  </div>
+
+  <!-- ============================ TOWER =========================== -->
+  <section class="tower" id="tower">
+    <div class="tower__stage">
+      <div class="tower__canvas-wrap">
+        <canvas id="towerCanvas"></canvas>
+        <img class="tower__fallback" src="img-tower.jpg" alt="" aria-hidden="true" />
+        <div class="tower__glow" aria-hidden="true"></div>
+      </div>
+
+      <div class="tower__ui wrap">
+        <div class="tower__left">
+          <span class="eyebrow">02 / FLAGSHIP</span>
+          <h2 class="h2">FROM AN EMPTY LOT<br />TO A FIFTEEN-STOREY<br />TOWER.</h2>
+          <p class="body body--sm">A cast-in-place core, a steel crown, and an envelope set from the crane before the interior trades arrive. Fifteen floors in fourteen months, handed over floor by floor.</p>
+          <ul class="specs">
+            <li><span class="label label--dim">STRUCTURE</span><b>Cast in place</b></li>
+            <li><span class="label label--dim">ENVELOPE</span><b>Unitised</b></li>
+            <li><span class="label label--dim">PROGRAMME</span><b>14 months</b></li>
+          </ul>
+        </div>
+
+        <div class="tower__right">
+          <div class="big-count"><b data-count="640">0</b><span class="label label--dim">UNITS DELIVERED</span></div>
+          <a class="pill pill--orange" href="#contact">Explore the tower</a>
+        </div>
+      </div>
+
+      <div class="tower__hud" aria-hidden="true">
+        <span class="label">FLOORS LIFTED</span>
+        <b id="floorReadout">00</b>
+        <span class="label label--dim">/ 15</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================= WORK =========================== -->
+  <section class="work" id="work">
+    <div class="wrap">
+      <div class="work__head">
+        <span class="eyebrow">03 / SELECTED WORK</span>
+        <span class="label label--dim">2021 / 2026</span>
+      </div>
+
+      <article class="card" data-cursor="VIEW">
+        <div class="card__media"><img src="img-tower.jpg" alt="Fifteen-storey residential tower at dusk" loading="lazy" /></div>
+        <div class="card__bar">
+          <span class="label">01</span>
+          <h3 class="h3">THE TOWER</h3>
+          <span class="label label--dim">MIXED USE / 15 STOREYS / 640 UNITS</span>
+          <span class="card__arrow" aria-hidden="true">↗</span>
+        </div>
+      </article>
+
+      <article class="card card--right" data-cursor="VIEW">
+        <div class="card__media"><img src="img-interior.jpg" alt="Penthouse living space at dusk" loading="lazy" /></div>
+        <div class="card__bar">
+          <span class="label">02</span>
+          <h3 class="h3">PENTHOUSE SHELL</h3>
+          <span class="label label--dim">INTERIORS / FIT-OUT / 310 UNITS</span>
+          <span class="card__arrow" aria-hidden="true">↗</span>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- =========================== INTERIORS ======================== -->
+  <section class="split">
+    <div class="split__media"><img src="img-interior.jpg" alt="Interior under fit-out at dusk" loading="lazy" /></div>
+    <div class="split__panel">
+      <span class="eyebrow">04 / INTERIORS</span>
+      <h2 class="h2">BARE SHELL<br />TO PENTHOUSE.</h2>
+      <p class="body body--sm">We take the unit from screed and plaster to a handed-over home: joinery, stone, lighting scenes and the commissioning sheet that goes with the keys.</p>
+      <ul class="rows">
+        <li><span class="label">01</span><span>Joinery &amp; stone</span><b>In house</b></li>
+        <li><span class="label">02</span><span>Lighting scenes</span><b>Commissioned</b></li>
+        <li><span class="label">03</span><span>Handover pack</span><b>Per unit</b></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ========================= HEAVY LIFTING ====================== -->
+  <section class="lifting">
+    <div class="lifting__band" aria-hidden="true"></div>
+    <div class="lifting__media"><img src="img-machine.jpg" alt="Wheel loader on site in front of a concrete frame" loading="lazy" /></div>
+    <div class="wrap lifting__copy">
+      <span class="eyebrow">05 / PLANT</span>
+      <h2 class="lifting__type">BUILT FOR THE<br /><em>HEAVY</em> LIFTING.</h2>
+      <p class="body body--sm">Our own plant, our own crane crews. Concrete placed on the day it is poured, steel set on the day it lands, and a site that never waits for a subcontractor's truck.</p>
+    </div>
+    <div class="wrap lifting__stats">
+      <div><b data-count="1200000">0</b><span class="label label--dim">SQ FT BUILT</span></div>
+      <div><b data-count="310">0</b><span class="label label--dim">UNITS HANDED OVER</span></div>
+      <div><b data-count="15">0</b><span class="label label--dim">STOREYS, TALLEST</span></div>
+      <div><b data-count="0">0</b><span class="label label--dim">DAYS LATE, LAST FIVE</span></div>
+    </div>
+  </section>
+
+  <!-- =========================== CONCRETE ========================= -->
+  <section class="concrete">
+    <div class="concrete__field" aria-hidden="true"></div>
+    <div class="wrap concrete__inner">
+      <span class="eyebrow">06 / MATERIAL</span>
+      <h2 class="concrete__type">CONCRETE</h2>
+      <div class="concrete__foot">
+        <p class="body body--sm">Board-formed, left bare. Every wall keeps the grain of the timber that cast it, so the finish is the structure and nothing gets covered up later.</p>
+        <ul class="specs specs--row">
+          <li><span class="label label--dim">MIX</span><b>C40/50</b></li>
+          <li><span class="label label--dim">FORMWORK</span><b>Board formed</b></li>
+          <li><span class="label label--dim">COVER</span><b>120 MM</b></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================= CTA ============================ -->
+  <section class="cta" id="contact">
+    <div class="wrap cta__inner">
+      <span class="eyebrow">07 / NEXT</span>
+      <h2 class="cta__type">GOT SOMETHING<br />IN MIND?</h2>
+      <div class="cta__row">
+        <a class="cta__btn" href="#contact">START A PROJECT <i aria-hidden="true">↗</i></a>
+        <span class="label">NEW BUSINESS / 2026 OPENINGS</span>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div class="wrap foot__inner">
+      <span class="foot__mark" data-brand></span>
+      <div class="foot__cols">
+        <div><span class="label label--dim">PRACTICE</span><a href="#practice">Structure</a><a href="#work">Work</a><a href="#tower">Tower</a></div>
+        <div><span class="label label--dim">CONTACT</span><a href="#contact">New business</a><a href="#contact">Press</a></div>
+      </div>
+      <span class="label label--dim">© 2026 <span data-brand></span> CONSTRUCTION GROUP</span>
+    </div>
+  </footer>
+
+</main>
+
+<script src="brand.js"></script>
+<script src="gsap.min.js"></script>
+<script src="ScrollTrigger.min.js"></script>
+<script type="module" src="main.js"></script>
+</body>
+</html>
