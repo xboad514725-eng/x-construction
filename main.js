@@ -291,7 +291,7 @@ function heroLandingY() {
 }
 
 if (!reduce) {
-  gsap.set('#rig', { y: () => -window.innerHeight * 0.44 });
+  gsap.set('#rig', { y: () => -window.innerHeight * 0.48 });
   const heroTl = gsap.timeline({
     scrollTrigger: {
       trigger: '.hero', start: 'top top', end: '+=130%',
