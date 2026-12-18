@@ -250,9 +250,9 @@ ul{margin:0;padding:0;list-style:none}
   gap:30px;pointer-events:none;padding-top:6vh;
 }
 .tower__ui > *{pointer-events:auto}
-.tower__left{max-width:min(46ch,42vw);color:var(--paper)}
+.tower__left{max-width:min(46ch,44vw);color:var(--paper)}
 .tower__left .eyebrow{color:rgba(241,239,234,.5)}
-.tower__left .h2{margin:14px 0 18px;color:var(--paper)}
+.tower__left .h2{margin:14px 0 18px;color:var(--paper);font-size:clamp(24px,2.85vw,44px)}
 .tower__left .body{color:rgba(241,239,234,.7)}
 .specs{margin-top:clamp(18px,2.4vw,32px);border-top:1px solid var(--line-inv)}
 .specs li{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:9px 0;border-bottom:1px solid var(--line-inv)}
@@ -315,7 +315,7 @@ ul{margin:0;padding:0;list-style:none}
 /* ========================== HEAVY LIFTING ========================= */
 .lifting{position:relative;background:var(--paper);color:var(--ink);padding:clamp(60px,9vw,140px) 0 clamp(40px,6vw,90px);overflow:hidden}
 .lifting__media{position:absolute;inset:0;overflow:hidden}
-.lifting__media img{width:100%;height:100%;object-fit:cover;opacity:.22;filter:grayscale(1)}
+.lifting__media img{width:100%;height:100%;object-fit:cover;opacity:.3;filter:grayscale(1)}
 .lifting__band{
   position:absolute;top:0;bottom:0;left:44%;width:15vw;max-width:220px;
   background:var(--orange);transform:skewX(-4deg);
@@ -325,7 +325,7 @@ ul{margin:0;padding:0;list-style:none}
 .lifting__copy .eyebrow{color:rgba(11,11,12,.5)}
 .lifting__type{
   font-family:var(--display);text-transform:uppercase;
-  font-size:clamp(46px,10.5vw,170px);line-height:.86;letter-spacing:-.02em;
+  font-size:clamp(46px,10.5vw,170px);line-height:.94;letter-spacing:-.02em;
   margin:14px 0 22px;color:var(--ink);mix-blend-mode:normal;
 }
 .lifting__type em{font-style:normal;color:transparent;-webkit-text-stroke:2.5px var(--ink);position:relative;z-index:2}

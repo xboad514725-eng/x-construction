@@ -217,7 +217,7 @@ function initTower() {
   }
 
   const poseFrom = { theta: -1.34, r: 52, eyeY: 0.9, tx: 0.2, ty: 8.6 };
-  const poseTo = { theta: 0.72, r: 46, eyeY: 2.1, tx: -6.2, ty: 9.4 };
+  const poseTo = { theta: 0.72, r: 50, eyeY: 2.1, tx: -6.6, ty: 9.2 };
   const cam = { ...poseFrom };
   const target = { ...poseFrom };
   const easeInOut = (t) => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
@@ -291,7 +291,7 @@ function heroLandingY() {
 }
 
 if (!reduce) {
-  gsap.set('#rig', { y: () => -window.innerHeight * 0.42 });
+  gsap.set('#rig', { y: () => -window.innerHeight * 0.3 });
   const heroTl = gsap.timeline({
     scrollTrigger: {
       trigger: '.hero', start: 'top top', end: '+=130%',
