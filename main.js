@@ -1,120 +1,154 @@
 /* =====================================================================
-   X CONSTRUCTION GROUP — motion + 3D
-   Brand name comes from brand.js (window.X_BRAND). Nothing here
-   hard-codes it.
+   CONSTRUCTION GROUP — motion + 3D
+   The brand name lives in brand.js (window.X_BRAND) and nowhere else.
    ===================================================================== */
 import * as THREE from './three.module.js';
 
 const BRAND = (window.X_BRAND || '').toString().trim();
-
-/* ------------------------------ brand ------------------------------ */
 document.querySelectorAll('[data-brand]').forEach((el) => { el.textContent = BRAND; });
 document.title = BRAND ? `${BRAND} — Construction Group` : 'Construction Group';
 
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const nav = document.getElementById('nav');
+gsap.registerPlugin(ScrollTrigger);
 
-/* --------------------------- scroll bar ---------------------------- */
-const bar = document.getElementById('scrollbar');
-gsap.set(bar, { width: '100%', scaleX: 0, transformOrigin: '0 50%' });
-gsap.to(bar, { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: 0.2 } });
+/* --------------------------- progress bar -------------------------- */
+const bar = document.querySelector('.bar i');
+if (bar) {
+  gsap.set(bar, { scaleX: 0 });
+  gsap.to(bar, { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: 0.2 } });
+}
 
-/* ----------------------------- cursor ------------------------------ */
-const cur = document.getElementById('cursor');
-if (cur && window.matchMedia('(hover:hover)').matches) {
-  const xTo = gsap.quickTo(cur, 'x', { duration: 0.35, ease: 'power3.out' });
-  const yTo = gsap.quickTo(cur, 'y', { duration: 0.35, ease: 'power3.out' });
-  window.addEventListener('pointermove', (e) => {
-    cur.classList.add('is-on');
-    xTo(e.clientX); yTo(e.clientY);
-  }, { passive: true });
-  document.querySelectorAll('[data-cursor]').forEach((el) => {
-    el.addEventListener('pointerenter', () => cur.classList.add('is-big'));
-    el.addEventListener('pointerleave', () => cur.classList.remove('is-big'));
-  });
-  document.querySelectorAll('a,button').forEach((el) => {
-    el.addEventListener('pointerenter', () => cur.classList.add('is-big'));
-    el.addEventListener('pointerleave', () => cur.classList.remove('is-big'));
+/* ------------------------------- hero ------------------------------ */
+const rig = document.getElementById('rig');
+if (!reduce && rig) {
+  gsap.fromTo(rig, { y: () => -window.innerHeight * 0.22 }, {
+    y: () => window.innerHeight * 0.06, ease: 'none',
+    scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.5 }
   });
 }
 
-/* ------------------------------- nav ------------------------------- */
-const lightSections = ['.practice', '.work', '.lifting', '.cta'];
-function updateNav() {
-  let light = false;
-  const probe = 34;
-  for (const sel of lightSections) {
-    const el = document.querySelector(sel);
-    if (!el) continue;
-    const r = el.getBoundingClientRect();
-    if (r.top <= probe && r.bottom > probe) { light = true; break; }
-  }
-  nav.classList.toggle('is-light', light);
-  nav.classList.toggle('is-solid', light && window.scrollY > 60);
+/* ------------------------------ marquee ---------------------------- */
+const track = document.getElementById('marqueeTrack');
+if (track && !reduce) {
+  const loop = gsap.to(track, { xPercent: -50, duration: 30, ease: 'none', repeat: -1 });
+  ScrollTrigger.create({
+    trigger: '.marquee', start: 'top bottom', end: 'bottom top',
+    onUpdate: (self) => loop.timeScale(1 + Math.min(2.2, Math.abs(self.getVelocity()) / 900))
+  });
 }
-window.addEventListener('scroll', updateNav, { passive: true });
-window.addEventListener('resize', updateNav);
 
-/* ============================== 3D TOWER =========================== */
+/* ------------------------------ reveals ---------------------------- */
+gsap.utils.toArray('.card, .shot__card, .blueprint__copy, .intro__lede, .intro__draw').forEach((el) => {
+  if (reduce) return;
+  gsap.from(el, { y: 30, opacity: 0, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 92%' } });
+});
+
+/* ------------------------------ counters --------------------------- */
+gsap.utils.toArray('[data-count]').forEach((el) => {
+  const target = parseFloat(el.dataset.count) || 0;
+  const obj = { v: 0 };
+  ScrollTrigger.create({
+    trigger: el, start: 'top 95%', once: true,
+    onEnter: () => gsap.to(obj, {
+      v: target, duration: 1.6, ease: 'power2.out',
+      onUpdate: () => { el.textContent = Math.round(obj.v).toLocaleString('en-US'); }
+    })
+  });
+  el.textContent = '0';
+});
+
+/* ============================== 3D SCENE =========================== */
 const canvas = document.getElementById('towerCanvas');
 const stage = document.querySelector('.tower__stage');
-let setTowerProgress = () => {};
 const readout = document.getElementById('floorReadout');
+let setTowerProgress = () => {};
 
-function facadeTexture() {
+function glassTexture(seed) {
   const c = document.createElement('canvas');
   c.width = 512; c.height = 128;
   const g = c.getContext('2d');
-  g.fillStyle = '#0a0c10'; g.fillRect(0, 0, 512, 128);
-  const bays = 8, bw = 512 / bays;
+  g.fillStyle = '#20262C'; g.fillRect(0, 0, 512, 128);
+  const bays = 10, bw = 512 / bays;
   for (let i = 0; i < bays; i++) {
-    const x = i * bw;
-    const lit = Math.random() < 0.36;
+    const lit = ((i * 7 + seed * 13) % 11) > 5;
     const grd = g.createLinearGradient(0, 0, 0, 128);
-    if (lit) {
-      grd.addColorStop(0, '#ffd7a8'); grd.addColorStop(0.5, '#f5a768'); grd.addColorStop(1, '#b96b2c');
-    } else {
-      grd.addColorStop(0, '#1d2733'); grd.addColorStop(0.55, '#131a23'); grd.addColorStop(1, '#0b0f14');
-    }
-    g.fillStyle = grd;
-    g.fillRect(x + 4, 8, bw - 8, 112);
-    g.fillStyle = '#07090c';
-    g.fillRect(x, 0, 4, 128);
+    if (lit) { grd.addColorStop(0, '#FFE0B8'); grd.addColorStop(.6, '#F2B078'); grd.addColorStop(1, '#B36B36'); }
+    else { grd.addColorStop(0, '#7E99AE'); grd.addColorStop(.55, '#4E6577'); grd.addColorStop(1, '#2E3D49'); }
+    g.fillStyle = grd; g.fillRect(i * bw + 3, 6, bw - 6, 116);
+    g.fillStyle = '#171B1F'; g.fillRect(i * bw, 0, 3, 128);
   }
-  g.fillStyle = '#07090c'; g.fillRect(0, 0, 512, 7); g.fillRect(0, 121, 512, 7);
+  g.fillStyle = '#171B1F'; g.fillRect(0, 0, 512, 6); g.fillRect(0, 122, 512, 6);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.anisotropy = 2;
+  return t;
+}
+
+function brickTexture(warm) {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 256;
+  const g = c.getContext('2d');
+  g.fillStyle = warm ? '#7C4A3A' : '#6B5C55'; g.fillRect(0, 0, 256, 256);
+  for (let y = 0; y < 256; y += 16) {
+    for (let x = 0; x < 256; x += 32) {
+      const ox = (y / 16) % 2 ? 16 : 0;
+      g.fillStyle = `rgba(0,0,0,${0.05 + Math.random() * 0.08})`;
+      g.fillRect(x + ox, y, 30, 14);
+    }
+  }
+  for (let y = 18; y < 256; y += 42) {
+    for (let x = 20; x < 256; x += 56) {
+      g.fillStyle = '#22262A'; g.fillRect(x, y, 26, 30);
+      g.fillStyle = 'rgba(255,205,150,.35)'; g.fillRect(x + 2, y + 2, 22, 26);
+    }
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(2, 2);
   return t;
 }
 
 function initTower() {
+  if (!canvas || !stage) return;
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({
-      canvas, antialias: window.devicePixelRatio < 2, alpha: true, powerPreference: 'high-performance'
-    });
-  } catch (err) {
-    stage.classList.add('tower__no-gl');
-    return;
-  }
-  const narrow = window.matchMedia('(max-width: 900px)').matches;
-  const dpr = () => Math.min(window.devicePixelRatio || 1, window.matchMedia('(max-width: 900px)').matches ? 1.35 : 1.6);
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: window.devicePixelRatio < 2, alpha: false, powerPreference: 'high-performance' });
+  } catch (e) { return; }
+
+  const dpr = () => Math.min(window.devicePixelRatio || 1, window.matchMedia('(max-width: 900px)').matches ? 1.3 : 1.6);
   renderer.setPixelRatio(dpr());
   renderer.setSize(stage.clientWidth, stage.clientHeight, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.0;
+  renderer.toneMappingExposure = 1.05;
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(32, stage.clientWidth / stage.clientHeight, 0.5, 400);
+  const camera = new THREE.PerspectiveCamera(34, stage.clientWidth / stage.clientHeight, 0.5, 900);
 
-  /* two lights, no shadows, no post */
-  scene.add(new THREE.HemisphereLight(0x93a9cc, 0x0a0a0c, 0.9));
-  const key = new THREE.DirectionalLight(0xffd0a8, 2.0);
-  key.position.set(18, 26, 16);
-  scene.add(key);
+  /* --- sky gradient --- */
+  const skyU = {
+    top: { value: new THREE.Color('#5E9BD6') },
+    bottom: { value: new THREE.Color('#DCE9F2') }
+  };
+  const sky = new THREE.Mesh(
+    new THREE.PlaneGeometry(1600, 900),
+    new THREE.ShaderMaterial({
+      uniforms: skyU,
+      vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+      fragmentShader: 'uniform vec3 top; uniform vec3 bottom; varying vec2 vUv; void main(){ gl_FragColor=vec4(mix(bottom, top, smoothstep(0.0,0.92,vUv.y)),1.0); }',
+      depthWrite: false
+    })
+  );
+  sky.position.set(0, 130, -420);
+  scene.add(sky);
+
+  /* --- two lights --- */
+  const hemi = new THREE.HemisphereLight(0xBBD6EE, 0x4A4640, 1.15);
+  scene.add(hemi);
+  const sun = new THREE.DirectionalLight(0xFFF2DC, 2.2);
+  sun.position.set(-40, 42, 60);
+  scene.add(sun);
 
   const box = (w, h, d, x, y, z) => { const g = new THREE.BoxGeometry(w, h, d); g.translate(x, y, z); return g; };
   function merge(geos) {
@@ -140,235 +174,249 @@ function initTower() {
     return out;
   }
 
-  const matConcrete = new THREE.MeshStandardMaterial({ color: 0xc9c5bb, roughness: 0.85, metalness: 0.02 });
-  const matDark = new THREE.MeshStandardMaterial({ color: 0x1e2025, roughness: 0.62, metalness: 0.3 });
-  const facadeSets = [];
-  for (let k = 0; k < 5; k++) {
-    const t = facadeTexture();
-    t.offset.x = k * 0.17;
-    facadeSets.push(t);
-  }
-  const matFacade = new THREE.MeshStandardMaterial({
-    map: facadeSets[0], emissiveMap: facadeSets[0], emissive: 0xffffff, emissiveIntensity: 0.9,
-    roughness: 0.45, metalness: 0.25, color: 0xffffff
-  });
+  /* --- materials --- */
+  const matConcrete = new THREE.MeshStandardMaterial({ color: 0xCFCAC0, roughness: 0.9, metalness: 0.02 });
+  const matDark = new THREE.MeshStandardMaterial({ color: 0x2A2E33, roughness: 0.7, metalness: 0.25 });
+  const matMetal = new THREE.MeshStandardMaterial({ color: 0x8A9099, roughness: 0.5, metalness: 0.6 });
+  const matOrange = new THREE.MeshStandardMaterial({ color: 0xE8552B, roughness: 0.6, metalness: 0.15 });
+  const glassSets = [];
+  for (let k = 0; k < 4; k++) glassSets.push(glassTexture(k));
+  const facadeMats = glassSets.map((t) => new THREE.MeshStandardMaterial({
+    map: t, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: 0.15, roughness: 0.35, metalness: 0.35, color: 0xffffff
+  }));
 
+  /* --- ground + street --- */
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(600, 600).rotateX(-Math.PI / 2),
+    new THREE.MeshStandardMaterial({ color: 0x6E6A64, roughness: 1 }));
+  scene.add(ground);
+  const road = new THREE.Mesh(new THREE.PlaneGeometry(600, 26).rotateX(-Math.PI / 2),
+    new THREE.MeshStandardMaterial({ color: 0x3B3C3E, roughness: 1 }));
+  road.position.set(0, 0.02, 34);
+  scene.add(road);
+  const walk = new THREE.Mesh(new THREE.BoxGeometry(600, 0.5, 12), matConcrete);
+  walk.position.set(0, 0.25, 20);
+  scene.add(walk);
+  const dashes = [];
+  for (let i = -14; i < 14; i++) dashes.push(box(7, 0.06, 0.5, i * 22, 0.05, 34));
+  scene.add(new THREE.Mesh(merge(dashes), new THREE.MeshStandardMaterial({ color: 0xE8E4DA, roughness: 1 })));
+
+  /* --- neighbouring low-rise street --- */
+  const brickA = brickTexture(true), brickB = brickTexture(false);
+  const neighbours = new THREE.Group();
+  const specs = [
+    [-46, 6.5, 14, 18, brickA], [-30, 5.2, 12, 16, brickB], [34, 7.2, 15, 20, brickA],
+    [52, 5.6, 13, 16, brickB], [-64, 8.0, 16, 22, brickB], [70, 6.2, 14, 18, brickA]
+  ];
+  for (const [x, h, d, w, tex] of specs) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d),
+      new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95, metalness: 0 }));
+    m.position.set(x, h / 2, -6);
+    neighbours.add(m);
+  }
+  scene.add(neighbours);
+
+  /* --- street trees + lamps --- */
+  const trunk = new THREE.MeshStandardMaterial({ color: 0x4A3B30, roughness: 1 });
+  const leaf = new THREE.MeshStandardMaterial({ color: 0x4F6B3E, roughness: 1 });
+  for (let i = -3; i <= 3; i++) {
+    if (i === 0) continue;
+    const x = i * 12;
+    const t = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 2.2, 6), trunk);
+    t.position.set(x, 1.1, 17); scene.add(t);
+    const c = new THREE.Mesh(new THREE.IcosahedronGeometry(1.5, 0), leaf);
+    c.position.set(x, 3.1, 17); scene.add(c);
+  }
+  const lampMat = new THREE.MeshStandardMaterial({ color: 0x2A2A2A, roughness: .6, metalness: .4 });
+  const glowMat = new THREE.MeshStandardMaterial({ color: 0xFFE0B0, emissive: 0xFFCF9A, emissiveIntensity: 1.2 });
+  const glows = [];
+  for (let i = -3; i <= 3; i++) {
+    if (i === 0) continue;
+    const x = i * 12 + 6;
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, 5.2, 6), lampMat);
+    pole.position.set(x, 2.6, 18); scene.add(pole);
+    const g = new THREE.Mesh(new THREE.SphereGeometry(0.34, 8, 8), glowMat.clone());
+    g.position.set(x, 5.3, 18); scene.add(g); glows.push(g);
+  }
+
+  /* --- tower --- */
   const tower = new THREE.Group();
   scene.add(tower);
 
-  const ground = new THREE.Mesh(
-    new THREE.CircleGeometry(120, 48).rotateX(-Math.PI / 2),
-    new THREE.MeshStandardMaterial({ color: 0x0d0e10, roughness: 1, metalness: 0 })
-  );
-  ground.position.y = -0.03;
-  scene.add(ground);
-
-  const FLOORS = 15, FH = 1.0, BASE = 1.6;
+  const FLOORS = 15, FH = 1.15, BASE = 2.6;
+  const HALF = 5.4;
   const H = BASE + FLOORS * FH;
-  const HALF = 4.5;
 
+  /* podium: two dark floors with a canopy */
   tower.add(new THREE.Mesh(merge([
-    box(12.6, 1.1, 12.6, 0, 0.55, 0),
-    box(9.8, 0.4, 9.8, 0, 1.28, 0),
-    box(6.2, 0.2, 2.0, 0, 1.5, 6.0)
+    box(16, BASE, 13, 0, BASE / 2, 0),
+    box(17.4, 0.35, 14.2, 0, BASE - 0.18, 0),
+    box(4.5, 0.3, 3.0, 0, BASE - 0.05, 8.2)
   ]), matDark));
 
-  const core = new THREE.Mesh(box(3.1, H - BASE, 3.1, 0, (H - BASE) / 2, 0), matDark);
+  /* core + fins grow with the build */
+  const core = new THREE.Mesh(box(3.4, H - BASE, 3.4, 0, (H - BASE) / 2, 0), matDark);
   core.position.y = BASE;
   tower.add(core);
 
-  const roof = new THREE.Mesh(merge([
-    box(9.9, 0.3, 9.9, 0, 0.15, 0),
-    box(4.6, 0.62, 4.6, 0, 0.6, 0),
-    box(0.16, 2.0, 0.16, 0, 1.9, 0)
-  ]), matDark);
-  roof.position.y = H;
-  tower.add(roof);
-
   const finGeos = [];
-  const finCount = narrow ? 7 : 11;
-  for (let i = 0; i < finCount; i++) {
-    const z = -HALF + 0.4 + (i / (finCount - 1)) * (2 * HALF - 0.8);
-    finGeos.push(box(0.12, H - BASE, 0.3, HALF + 0.06, (H - BASE) / 2, z));
-    finGeos.push(box(0.12, H - BASE, 0.3, -HALF - 0.06, (H - BASE) / 2, z));
+  for (let i = 0; i < 9; i++) {
+    const z = -HALF + 0.6 + (i / 8) * (2 * HALF - 1.2);
+    finGeos.push(box(0.16, H - BASE, 0.4, HALF + 0.08, (H - BASE) / 2, z));
+    finGeos.push(box(0.16, H - BASE, 0.4, -HALF - 0.08, (H - BASE) / 2, z));
   }
-  const fins = new THREE.Mesh(merge(finGeos), matDark);
+  const fins = new THREE.Mesh(merge(finGeos), matMetal);
   fins.position.y = BASE;
   tower.add(fins);
 
+  /* crown */
+  const crown = new THREE.Mesh(merge([
+    box(11.4, 0.35, 11.4, 0, 0.18, 0),
+    box(5.2, 0.7, 5.2, 0, 0.72, 0),
+    box(0.18, 2.4, 0.18, 0, 2.2, 0)
+  ]), matDark);
+  crown.position.y = H;
+  tower.add(crown);
+
+  /* 15 floors: slab + balcony band + glass */
   const floors = [];
   for (let i = 0; i < FLOORS; i++) {
     const y0 = BASE + i * FH;
     const g = new THREE.Group();
     g.add(new THREE.Mesh(merge([
-      box(9.2, 0.14, 9.2, 0, y0 + 0.07, 0),
-      box(0.46, FH, 0.46, HALF - 0.23, y0 + FH / 2, HALF - 0.23),
-      box(0.46, FH, 0.46, -HALF + 0.23, y0 + FH / 2, HALF - 0.23),
-      box(0.46, FH, 0.46, HALF - 0.23, y0 + FH / 2, -HALF + 0.23),
-      box(0.46, FH, 0.46, -HALF + 0.23, y0 + FH / 2, -HALF + 0.23),
-      box(9.5, 0.1, 9.5, 0, y0 + 0.02, 0)
+      box(11.2, 0.16, 11.2, 0, y0 + 0.08, 0),
+      box(12.4, 0.13, 12.4, 0, y0 + 0.02, 0),
+      box(0.5, FH, 0.5, HALF - 0.25, y0 + FH / 2, HALF - 0.25),
+      box(0.5, FH, 0.5, -HALF + 0.25, y0 + FH / 2, HALF - 0.25),
+      box(0.5, FH, 0.5, HALF - 0.25, y0 + FH / 2, -HALF + 0.25),
+      box(0.5, FH, 0.5, -HALF + 0.25, y0 + FH / 2, -HALF + 0.25)
     ]), matConcrete));
-    const tex = facadeSets[i % facadeSets.length];
-    const fMat = matFacade.clone();
-    fMat.map = tex; fMat.emissiveMap = tex;
-    g.add(new THREE.Mesh(box(8.94, FH - 0.16, 8.94, 0, y0 + FH / 2, 0), fMat));
+    /* balcony band on the street side */
+    g.add(new THREE.Mesh(merge([
+      box(11.6, 0.1, 1.5, 0, y0 + FH * 0.52, HALF + 0.75),
+      box(11.6, 0.5, 0.07, 0, y0 + FH * 0.78, HALF + 1.48)
+    ]), matMetal));
+    const fMat = facadeMats[i % facadeMats.length];
+    g.add(new THREE.Mesh(box(10.9, FH - 0.2, 10.9, 0, y0 + FH / 2, 0), fMat));
     tower.add(g);
     floors.push(g);
   }
 
-  const poseFrom = { theta: -1.34, r: 52, eyeY: 0.9, tx: 0.2, ty: 8.6 };
-  const poseTo = { theta: 0.72, r: 50, eyeY: 2.1, tx: -6.6, ty: 9.2 };
-  const cam = { ...poseFrom };
-  const target = { ...poseFrom };
-  const easeInOut = (t) => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  /* --- tower crane on site --- */
+  const crane = new THREE.Group();
+  const mastX = -34, mastZ = 10, mastH = 36;
+  const mastGeos = [];
+  mastGeos.push(box(1.1, mastH, 1.1, 0, mastH / 2, 0));
+  for (let i = 0; i < 12; i++) {
+    mastGeos.push(box(1.35, 0.1, 1.35, 0, 2 + i * 3.4, 0));
+  }
+  const mast = new THREE.Mesh(merge(mastGeos), matOrange);
+  crane.add(mast);
+  const jib = new THREE.Mesh(merge([
+    box(52, 0.36, 0.8, 25, mastH + 0.3, 0),
+    box(12, 0.7, 1.0, -7, mastH + 0.3, 0),
+    box(0.7, 4.0, 0.7, 0, mastH + 2.4, 0)
+  ]), matOrange);
+  crane.add(jib);
+  const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 16, 5), matMetal);
+  cable.position.set(30, mastH - 8, 0);
+  crane.add(cable);
+  const hook = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.7, 0.9), matDark);
+  hook.position.set(30, mastH - 16.4, 0);
+  crane.add(hook);
+  crane.position.set(mastX, 0, mastZ);
+  scene.add(crane);
+
+  /* --- camera pose --- */
+  const poseFrom = { theta: -0.22, r: 100, eyeY: 3.0, tx: -2, ty: 15 };
+  const poseTo = { theta: 0.05, r: 84, eyeY: 5.5, tx: -2.5, ty: 16 };
+  const cam = { ...poseFrom }, target = { ...poseFrom };
+  const ease = (t) => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+  const skyDay = [new THREE.Color('#4E93D4'), new THREE.Color('#D8E7F1')];
+  const skySet = [new THREE.Color('#2C4F7C'), new THREE.Color('#F3A76A')];
+  const skyNight = [new THREE.Color('#0A1422'), new THREE.Color('#1E2B3C')];
+  const sunDay = new THREE.Color('#FFF4DE'), sunSet = new THREE.Color('#FFB27A'), sunNight = new THREE.Color('#5A7BA6');
+  const hemiDay = new THREE.Color('#BBD6EE'), hemiSet = new THREE.Color('#F0A878'), hemiNight = new THREE.Color('#31465E');
+  const cTmp = new THREE.Color();
 
   let needsFrame = true, running = false;
 
-  function applyPose(p) {
-    const e = easeInOut(p);
-    for (const k of ['theta', 'r', 'eyeY', 'tx', 'ty']) {
-      target[k] = poseFrom[k] + (poseTo[k] - poseFrom[k]) * e;
-    }
-    const build = Math.min(1, p / 0.8);
+  function apply(p) {
+    const e = ease(Math.min(1, p / 0.92));
+    for (const k of ['theta', 'r', 'eyeY', 'tx', 'ty']) target[k] = poseFrom[k] + (poseTo[k] - poseFrom[k]) * e;
+
+    /* build */
+    const build = Math.min(1, p / 0.82);
     const lifted = build * FLOORS;
     for (let i = 0; i < floors.length; i++) {
       const local = Math.max(0, Math.min(1, lifted - i));
       const e2 = local * local * (3 - 2 * local);
       const g = floors[i];
       g.visible = local > 0.002;
-      const s2 = 0.7 + 0.3 * e2;
-      g.scale.set(s2, 1, s2);
-      g.rotation.y = (1 - e2) * 0.22;
+      g.position.y = (1 - e2) * 1.6;
+      const s = 0.86 + 0.14 * e2;
+      g.scale.set(s, 1, s);
     }
     const grow = Math.max(0.02, lifted / FLOORS);
-    core.scale.y = grow;
-    fins.scale.y = grow;
-    roof.position.y = BASE + lifted * FH - H;
-    roof.visible = lifted > 0.4;
+    core.scale.y = grow; fins.scale.y = grow;
+    crown.position.y = BASE + lifted * FH;
+    crown.visible = lifted > 0.5;
     if (readout) readout.textContent = String(Math.round(lifted)).padStart(2, '0');
+
+    /* daylight → sunset → night */
+    const t = p;
+    if (t < 0.5) {
+      const k = ease(t / 0.5);
+      skyU.top.value.copy(skyDay[0]).lerp(skySet[0], k);
+      skyU.bottom.value.copy(skyDay[1]).lerp(skySet[1], k);
+      sun.color.copy(sunDay).lerp(sunSet, k);
+      hemi.color.copy(hemiDay).lerp(hemiSet, k);
+      sun.intensity = 2.2 - 0.5 * k;
+      hemi.intensity = 1.15 + 0.05 * k;
+    } else {
+      const k = ease((t - 0.5) / 0.5);
+      skyU.top.value.copy(skySet[0]).lerp(skyNight[0], k);
+      skyU.bottom.value.copy(skySet[1]).lerp(skyNight[1], k);
+      sun.color.copy(sunSet).lerp(sunNight, k);
+      hemi.color.copy(hemiSet).lerp(hemiNight, k);
+      sun.intensity = 1.7 - 1.25 * k;
+      hemi.intensity = 1.2 - 0.55 * k;
+    }
+    const lit = Math.min(1, Math.max(0, (t - 0.42) / 0.4));
+    for (const m of facadeMats) m.emissiveIntensity = 0.12 + lit * 1.15;
+    for (const g of glows) g.material.emissiveIntensity = 0.4 + lit * 2.4;
+    renderer.toneMappingExposure = 1.05 - 0.25 * Math.max(0, (t - 0.6) / 0.4);
   }
 
   function frame() {
     let moving = false;
     for (const k of ['theta', 'r', 'eyeY', 'tx', 'ty']) {
       const d = target[k] - cam[k];
-      if (Math.abs(d) > 0.0006) { cam[k] += d * 0.13; moving = true; }
-      else cam[k] = target[k];
+      if (Math.abs(d) > 0.0008) { cam[k] += d * 0.12; moving = true; } else cam[k] = target[k];
     }
     camera.position.set(cam.tx + cam.r * Math.sin(cam.theta), cam.eyeY, cam.r * Math.cos(cam.theta));
     camera.lookAt(cam.tx, cam.ty, 0);
     renderer.render(scene, camera);
-    if (moving || needsFrame) { needsFrame = false; requestAnimationFrame(frame); }
-    else running = false;
+    if (moving || needsFrame) { needsFrame = false; requestAnimationFrame(frame); } else running = false;
   }
   const kick = () => { if (!running) { running = true; requestAnimationFrame(frame); } };
 
-  setTowerProgress = (p) => { applyPose(Math.max(0, Math.min(1, p))); kick(); };
+  setTowerProgress = (p) => { apply(Math.max(0, Math.min(1, p))); kick(); };
 
   window.addEventListener('resize', () => {
     const w = stage.clientWidth, h = stage.clientHeight;
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
-    renderer.setPixelRatio(dpr());
-    renderer.setSize(w, h, false);
-    kick();
+    camera.aspect = w / h; camera.updateProjectionMatrix();
+    renderer.setPixelRatio(dpr()); renderer.setSize(w, h, false); kick();
   });
 
-  applyPose(0);
-  kick();
+  apply(0); kick();
 }
 
 initTower();
 
-/* ============================ SCROLLTRIGGER ======================== */
-gsap.registerPlugin(ScrollTrigger);
-
-/* hero: crane lowers the container, it locks into the wordmark */
-function heroLandingY() {
-  const mark = document.getElementById('heroMark').getBoundingClientRect();
-  const b = document.getElementById('rigBox').getBoundingClientRect();
-  return (mark.top + mark.height / 2) - (b.top + b.height / 2);
-}
-
-if (!reduce) {
-  gsap.set('#rig', { y: () => -window.innerHeight * 0.48 });
-  const heroTl = gsap.timeline({
-    scrollTrigger: {
-      trigger: '.hero', start: 'top top', end: '+=130%',
-      pin: true, scrub: 0.6, anticipatePin: 1, invalidateOnRefresh: true
-    }
-  });
-  heroTl
-    .to('#rig', { y: () => heroLandingY(), duration: 0.62, ease: 'power2.inOut' })
-    .to('#rigBox', { scaleX: 1.06, scaleY: 0.94, duration: 0.05, ease: 'power2.out' })
-    .to('#rigBox', { scaleX: 1, scaleY: 1, duration: 0.05 })
-    .to('.hero__knot', { scale: 1, duration: 0.16, ease: 'back.out(3)' }, '<')
-    .to('.hero__mark', { scale: 1.035, duration: 0.08, yoyo: true, repeat: 1 }, '<')
-    .to('#rig', { y: () => heroLandingY() - 40, opacity: 0, duration: 0.16 }, '>')
-    .to('.crane', { opacity: 0, duration: 0.2 }, '<')
-    .to('.hero__center', { scale: 1.08, duration: 0.24 }, '<')
-    .to('.hero__meta', { opacity: 0, duration: 0.14 }, '<')
-    .to('.hero__grid', { opacity: 0, duration: 0.2 }, '<');
-} else {
-  gsap.set('.hero__knot', { scale: 1 });
-}
-
-/* tower scroll driver */
 ScrollTrigger.create({
   trigger: '.tower', start: 'top top', end: 'bottom bottom', scrub: true,
   onUpdate: (self) => setTowerProgress(self.progress)
 });
 
-/* statement lines */
-gsap.utils.toArray('[data-reveal]').forEach((el) => {
-  gsap.from(el, {
-    y: 38, opacity: 0, duration: 0.9, ease: 'power3.out',
-    scrollTrigger: { trigger: el, start: 'top 90%' }
-  });
-});
-
-/* marquee */
-const track = document.getElementById('marqueeTrack');
-if (track) {
-  const loop = gsap.to(track, { xPercent: -50, duration: 28, ease: 'none', repeat: -1 });
-  ScrollTrigger.create({
-    trigger: '.marquee', start: 'top bottom', end: 'bottom top',
-    onUpdate: (self) => { loop.timeScale(1 + Math.min(2.5, Math.abs(self.getVelocity()) / 900)); }
-  });
-}
-
-/* project images drift */
-gsap.utils.toArray('.card__media img').forEach((img) => {
-  gsap.fromTo(img, { yPercent: -7 }, {
-    yPercent: 7, ease: 'none',
-    scrollTrigger: { trigger: img.closest('.card'), start: 'top bottom', end: 'bottom top', scrub: true }
-  });
-});
-
-/* counters */
-function fmt(v, target) {
-  if (target >= 100000) return (v / 1000000).toFixed(1) + 'M';
-  return Math.round(v).toLocaleString('en-US');
-}
-gsap.utils.toArray('[data-count]').forEach((el) => {
-  const target = parseFloat(el.dataset.count) || 0;
-  const obj = { v: 0 };
-  ScrollTrigger.create({
-    trigger: el, start: 'top 94%', once: true,
-    onEnter: () => gsap.to(obj, {
-      v: target, duration: 1.7, ease: 'power2.out',
-      onUpdate: () => { el.textContent = fmt(obj.v, target); }
-    })
-  });
-});
-
-/* intro */
-if (!reduce) {
-  gsap.from('.hero__mark', { opacity: 0, scale: 1.06, duration: 1.2, ease: 'power3.out', delay: 0.15 });
-  gsap.from('.hero__sub, .hero__meta-row .label, .nav', { opacity: 0, y: 12, duration: 0.9, stagger: 0.06, ease: 'power2.out', delay: 0.35 });
-}
-
-window.addEventListener('load', () => {
-  ScrollTrigger.refresh();
-  updateNav();
-});
+window.addEventListener('load', () => ScrollTrigger.refresh());
