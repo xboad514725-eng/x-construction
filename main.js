@@ -419,8 +419,8 @@ initTower();
 const truckRig = document.querySelector('.fleet__rig');
 if (truckRig) {
   gsap.fromTo(truckRig,
-    { xPercent: -135, scale: 0.78, yPercent: 6 },
-    { xPercent: 78, scale: 2.05, yPercent: -4, ease: 'none',
+    { xPercent: 128, scale: 0.78, yPercent: 6 },
+    { xPercent: -74, scale: 2.05, yPercent: -4, ease: 'none',
       scrollTrigger: { trigger: '.fleet', start: 'top bottom', end: 'bottom top', scrub: 0.5 } });
 }
 
