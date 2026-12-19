@@ -414,6 +414,16 @@ function initTower() {
 
 initTower();
 
+/* truck drives across the fleet section as the page scrolls: it enters from the left,
+   grows as it comes toward the viewer, and only its rear is left at the end */
+const truckRig = document.querySelector('.fleet__rig');
+if (truckRig) {
+  gsap.fromTo(truckRig,
+    { xPercent: -135, scale: 0.78, yPercent: 6 },
+    { xPercent: 78, scale: 2.05, yPercent: -4, ease: 'none',
+      scrollTrigger: { trigger: '.fleet', start: 'top bottom', end: 'bottom top', scrub: 0.5 } });
+}
+
 ScrollTrigger.create({
   trigger: '.tower', start: 'top top', end: 'bottom bottom', scrub: true,
   onUpdate: (self) => setTowerProgress(self.progress)
