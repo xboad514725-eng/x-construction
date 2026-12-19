@@ -418,10 +418,18 @@ initTower();
    grows as it comes toward the viewer, and only its rear is left at the end */
 const truckRig = document.querySelector('.fleet__rig');
 if (truckRig) {
-  gsap.fromTo(truckRig,
-    { xPercent: 128, scale: 0.78, yPercent: 6 },
-    { xPercent: -74, scale: 2.05, yPercent: -4, ease: 'none',
-      scrollTrigger: { trigger: '.fleet', start: 'top bottom', end: 'bottom top', scrub: 0.5 } });
+  const truckST = { trigger: '.fleet', start: 'top bottom', end: 'bottom top', scrub: 0.5 };
+  const truckMM = gsap.matchMedia();
+  truckMM.add('(max-width:900px)', () => {
+    gsap.fromTo(truckRig,
+      { xPercent: 132, scale: 0.82, yPercent: 0 },
+      { xPercent: -78, scale: 1.72, yPercent: 0, ease: 'none', scrollTrigger: truckST });
+  });
+  truckMM.add('(min-width:901px)', () => {
+    gsap.fromTo(truckRig,
+      { xPercent: 128, scale: 0.78, yPercent: 6 },
+      { xPercent: -74, scale: 2.05, yPercent: -4, ease: 'none', scrollTrigger: truckST });
+  });
 }
 
 ScrollTrigger.create({
