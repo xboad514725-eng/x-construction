@@ -242,7 +242,7 @@ function initTower() {
   const tower = new THREE.Group();
   scene.add(tower);
 
-  const FLOORS = 15, FH = 1.15, BASE = 2.6;
+  const FLOORS = 15, FH = 1.32, BASE = 2.6;
   const HALF = 5.4;
   const H = BASE + FLOORS * FH;
 
@@ -292,8 +292,8 @@ function initTower() {
     ]), matConcrete));
     /* balcony band on the street side */
     g.add(new THREE.Mesh(merge([
-      box(11.6, 0.1, 1.5, 0, y0 + FH * 0.52, HALF + 0.75),
-      box(11.6, 0.5, 0.07, 0, y0 + FH * 0.78, HALF + 1.48)
+      box(11.6, 0.1, 0.95, 0, y0 + FH * 0.52, HALF + 0.48),
+      box(11.6, 0.45, 0.07, 0, y0 + FH * 0.78, HALF + 0.95)
     ]), matMetal));
     const fMat = facadeMats[i % facadeMats.length];
     g.add(new THREE.Mesh(box(10.9, FH - 0.2, 10.9, 0, y0 + FH / 2, 0), fMat));
@@ -327,8 +327,8 @@ function initTower() {
   scene.add(crane);
 
   /* --- camera pose --- */
-  const poseFrom = { theta: -0.22, r: 100, eyeY: 3.0, tx: -2, ty: 15 };
-  const poseTo = { theta: 0.05, r: 84, eyeY: 5.5, tx: -2.5, ty: 16 };
+  const poseFrom = { theta: -0.22, r: 108, eyeY: 3.2, tx: -2, ty: 17 };
+  const poseTo = { theta: 0.05, r: 92, eyeY: 6.0, tx: -2.5, ty: 18 };
   const cam = { ...poseFrom }, target = { ...poseFrom };
   const ease = (t) => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
 
